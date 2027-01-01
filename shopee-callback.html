@@ -3,7 +3,7 @@
 <meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Kết nối Shopee · JinSeller</title>
 <style>body{font:16px system-ui;background:#f8fafc;color:#172033;margin:0;padding:8vh 24px}main{max-width:600px;margin:auto;background:white;padding:32px;border-radius:16px}h1{color:#ee4d2d}p{line-height:1.7}a{display:inline-block;padding:12px 20px;background:#ee4d2d;color:white;border-radius:8px;text-decoration:none}</style>
-<main><h1>Kết nối Shopee với JinSeller</h1><p id="status">Đang kiểm tra kết quả cấp quyền…</p><a id="return" hidden style="display:none">Quay về JinSeller</a><p>Chọn “Mở JinSeller” nếu trình duyệt hỏi. Ứng dụng sẽ kiểm tra và lưu kết nối trên máy đã bắt đầu phiên này.</p></main>
+<main><h1>Kết nối Shopee với JinSeller</h1><p id="status">Đang kiểm tra kết quả cấp quyền…</p><a id="return" hidden style="display:none">Quay về JinSeller</a><button id="copy" hidden>Sao chép kết quả</button><p>Chọn “Mở JinSeller” nếu trình duyệt hỏi. Nếu Chrome không mở app, bấm Sao chép kết quả rồi bấm Nhận kết quả trong JinSeller. Không dán kết quả vào ô tìm kiếm hoặc gửi cho người khác.</p></main>
 <script>
 (() => {
   const p = new URLSearchParams(location.search)
@@ -22,6 +22,16 @@
   for (const k of fields) target.searchParams.set(k, p.get(k))
   const link = document.getElementById('return')
   link.href = target.href; link.hidden = false; link.style.display = 'inline-block'
+  const copy = document.getElementById('copy')
+  copy.hidden = false
+  copy.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(target.href)
+      document.getElementById('status').textContent = 'Đã sao chép. Quay lại JinSeller và bấm Nhận kết quả để hoàn tất.'
+    } catch {
+      document.getElementById('status').textContent = 'Trình duyệt chưa cho sao chép. Thử lại nút Sao chép kết quả.'
+    }
+  }
   document.getElementById('status').textContent = 'Shopee đã trả kết quả. Nhấn Quay về JinSeller để ứng dụng hoàn tất kết nối.'
   location.href = target.href
 })()
