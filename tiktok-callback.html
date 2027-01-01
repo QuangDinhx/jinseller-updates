@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Kết nối TikTok Shop · JinSeller</title>
+<style>body{font:16px system-ui;background:#f8fafc;color:#172033;margin:0;padding:8vh 24px}main{max-width:600px;margin:auto;background:white;padding:32px;border-radius:16px}p{line-height:1.7}a,button{display:inline-block;padding:12px 20px;background:#111;color:white;border:0;border-radius:8px;text-decoration:none;cursor:pointer;margin:4px}button[hidden],a[hidden]{display:none}</style>
+<main><h1>Kết nối TikTok Shop với JinSeller</h1><p id="status">Đang kiểm tra kết quả cấp quyền…</p><a id="return" hidden>Quay về JinSeller</a><button id="copy" hidden>Sao chép kết quả</button><p>Nếu trình duyệt không mở app, bấm Sao chép kết quả, quay lại JinSeller và bấm Nhận kết quả đã sao chép. Không dán kết quả vào ô tìm kiếm hoặc gửi cho người khác.</p></main>
+<script>
+(() => {
+  const p = new URLSearchParams(location.search)
+  history.replaceState(null, '', location.pathname)
+  const status = document.getElementById('status')
+  if (p.has('error')) { status.textContent = 'TikTok chưa cấp quyền. Quay lại JinSeller để kết nối lại.'; return }
+  if (['state', 'code'].some(k => p.getAll(k).length !== 1) || !/^[a-f0-9]{48}$/.test(p.get('state')) || !p.get('code') || p.get('code').length > 2048) {
+    status.textContent = 'Thiếu hoặc sai thông tin phiên. Giữ JinSeller mở và bắt đầu lại từ nút Kết nối TikTok Shop trong app.'; return
+  }
+  const target = new URL('jinseller://tiktok/callback')
+  for (const k of ['state', 'code']) target.searchParams.set(k, p.get(k))
+  const link = document.getElementById('return'), copy = document.getElementById('copy')
+  link.href = target.href; link.hidden = false; copy.hidden = false
+  copy.onclick = async () => {
+    try { await navigator.clipboard.writeText(target.href); status.textContent = 'Đã sao chép. Quay lại JinSeller và bấm Nhận kết quả đã sao chép.' }
+    catch { status.textContent = 'Chưa sao chép được. Bấm Sao chép kết quả để thử lại.' }
+  }
+  status.textContent = 'Đã nhận kết quả TikTok. Quay về JinSeller để kiểm tra và chọn shop cần kết nối.'
+  location.href = target.href
+})()
+</script></html>
