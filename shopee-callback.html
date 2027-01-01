@@ -9,8 +9,13 @@
   const p = new URLSearchParams(location.search)
   history.replaceState(null, '', location.pathname)
   const fields = ['state', 'code', 'shop_id']
+  // A provider may echo state in addition to the nonce already in redirect_uri.
+  // Accept only identical copies; conflicting values remain invalid.
+  const states = p.getAll('state')
+  if (states.length > 1 && states.every(s => s === states[0])) p.set('state', states[0])
   if (fields.some(k => p.getAll(k).length !== 1) || !/^[a-f0-9]{48}$/.test(p.get('state')) || !/^[1-9][0-9]*$/.test(p.get('shop_id')) || !p.get('code') || p.get('code').length > 512) {
-    document.getElementById('status').textContent = 'Phiên cấp quyền thiếu thông tin hoặc đã cũ. Quay lại JinSeller và nhấn Kết nối Shopee để mở một phiên mới.'
+    const missing = fields.filter(k => !p.get(k))
+    document.getElementById('status').textContent = 'Chưa hoàn tất kết nối: ' + (missing.length ? 'Shopee chưa trả trường ' + missing.join(', ') + '.' : 'Thông tin phiên không hợp lệ.') + ' Quay lại JinSeller và nhấn Kết nối Shopee để mở một phiên mới. Không cần đăng nhập email lại nếu phiên Chrome vẫn còn.'
     return
   }
   const target = new URL('jinseller://shopee/callback')
